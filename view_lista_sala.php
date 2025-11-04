@@ -4,89 +4,72 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style_lista_alunos.css"> 
+    <link rel="stylesheet" href="style.css"> 
     <title>Patrimônio - Sala: <?= htmlspecialchars($nomeSalaAtual) ?></title>
-    
-    <style>
-        /* Estilos do filtro e responsividade são os mesmos de antes */
-        /* ... (Estilos CSS de filtros e responsividade móvel aqui) ... */
-        .filtros { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 20px; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
-        /* Adicionar um estilo para o botão Mover Patrimônio (Opcional) */
-        .btn-mover { background-color: #ffc107; color: #333; }
-        .btn-voltar-index { background-color: #6c757d; color: white; padding: 8px 15px; border-radius: 5px; text-decoration: none; margin-right: auto; }
-
-        /* Estilo da Mensagem de Aviso */
-        .alerta-patrimonio-movido {
-            background-color: #fff3cd;
-            color: #856404;
-            padding: 10px;
-            margin-bottom: 15px;
-            border: 1px solid #ffeeba;
-            border-radius: 4px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .alerta-patrimonio-movido .fechar {
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 1.2em;
-            margin-left: 10px;
-        }
-
-        /* Estilos Responsivos (copie do ajuste anterior) */
-        @media screen and (max-width: 768px) {
-            /* ... (CSS da Tabela Responsiva aqui) ... */
-        }
-    </style>
 </head>
 
 <body>
     <section class="principal">
-        <a href="index.php" class="btn-voltar-index">← Voltar para Lista de Salas</a>
         
-        <h1 style="text-align: center;">Patrimônio na Sala: <?= htmlspecialchars($nomeSalaAtual) ?></h1>
+        <a href="index.php" class="btn-voltar-index">← Voltar para Salas</a>
+
+        <h1>Inventário da Sala: <?= htmlspecialchars($nomeSalaAtual) ?></h1>
         
         <?php 
-        // Lógica da mensagem de "Patrimônio Retirado"
-        if (isset($_GET['aviso_retirada']) && $_GET['aviso_retirada'] == 1 && isset($_GET['sala_origem']) && $_GET['sala_origem'] == $nomeSalaAtual) {
-            $codigoMovido = htmlspecialchars($_GET['codigo_movido'] ?? 'N/A');
-            $salaDestino = htmlspecialchars($_GET['sala_destino'] ?? 'Desconhecida');
-            
-            // A mensagem só aparece na sala de origem
+        // Verifica se existe o aviso de retirada para exibir a notificação
+        if (isset($_GET['aviso_retirada']) && $_GET['aviso_retirada'] == 1) {
+            $codigo = htmlspecialchars($_GET['codigo_movido'] ?? 'Patrimônio');
+            $novaSala = htmlspecialchars($_GET['sala_destino'] ?? 'desconhecida');
             ?>
-            <div class="alerta-patrimonio-movido" id="alerta-retirada">
-                <span>
-                    **AVISO:** Patrimônio **Cód. <?= $codigoMovido ?>** foi retirado desta sala e movido para **<?= $salaDestino ?>**.
-                </span>
-                <span class="fechar" onclick="document.getElementById('alerta-retirada').style.display='none';">×</span>
+            <div class="alerta-patrimonio-movido">
+                Patrimônio **(Cód. <?= $codigo ?>)** movido com sucesso para a sala: **<?= $novaSala ?>**.
+                <span class="fechar" onclick="this.parentElement.style.display='none';">x</span>
             </div>
         <?php } ?>
 
-        <form method="GET" action="controller_lista_sala.php" class="filtros">
+        <form method="GET" class="filtros">
             <input type="hidden" name="nome_sala" value="<?= htmlspecialchars($nomeSalaAtual) ?>">
-            
+
             <div>
-                <label for="codigo">ID/Código:</label>
+                <label for="codigo">Código:</label>
                 <input type="number" id="codigo" name="codigo" value="<?= htmlspecialchars($filtros['codigo'] ?? '') ?>">
             </div>
+            
+            <div>
+                <label for="tipo">Tipo:</label>
+                <input type="text" id="tipo" name="tipo" value="<?= htmlspecialchars($filtros['tipo'] ?? '') ?>">
+            </div>
+            
+            <div>
+                <label for="marca">Marca:</label>
+                <input type="text" id="marca" name="marca" value="<?= htmlspecialchars($filtros['marca'] ?? '') ?>">
+            </div>
+            
+            <div>
+                <label for="ano">Ano:</label>
+                <input type="number" id="ano" name="ano" value="<?= htmlspecialchars($filtros['ano'] ?? '') ?>">
+            </div>
+            
             <button type="submit" class="btn-filtrar">Filtrar</button>
             <a href="controller_lista_sala.php?nome_sala=<?= urlencode($nomeSalaAtual) ?>" class="btn-limpar">Limpar Filtros</a>
         </form>
 
+
         <table class="principal-tabela">
             <thead>
-                <th>Código</th>
-                <th>Tipo</th>
-                <th>Marca</th>
-                <th>Ano</th>
-                <th>Quantidade</th>
-                <th>Ação</th>
+                <tr>
+                    <th>Código</th>
+                    <th>Tipo</th>
+                    <th>Marca</th>
+                    <th>Ano</th>
+                    <th>Quantidade</th>
+                    <th class="coluna-acoes">Ações</th>
+                </tr>
             </thead>
             <tbody>
                 <?php
-                if (isset($resultListaPatrimonio) && count($resultListaPatrimonio) > 0) {
-                    foreach ($resultListaPatrimonio as $patrimonio) { ?>
+                if (!empty($resultPatrimonio)) {
+                    foreach ($resultPatrimonio as $patrimonio) { ?>
                         <tr>
                             <td data-label="Código"><?= htmlspecialchars($patrimonio['codigo']) ?></td>
                             <td data-label="Tipo"><?= htmlspecialchars($patrimonio['tipo']) ?></td>

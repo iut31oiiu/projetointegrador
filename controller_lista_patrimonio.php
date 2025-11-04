@@ -77,11 +77,12 @@ $selecionaPatrimonio .= " ORDER BY codigo ASC";
 try {
     $stmt = $pdo->prepare($selecionaPatrimonio);
     $stmt->execute($params);
-    $resultListaPatrimonio = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // CORRIGIDO: Agora usa $resultPatrimonio
+    $resultPatrimonio = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
     // Em caso de erro na consulta
     echo "<h1 style='color: red;'>Erro na Consulta: </h1>" . $e->getMessage();
-    $resultListaPatrimonio = [];
+    $resultPatrimonio = [];
 }
 
 // 4. Inclui a View para exibir os resultados
